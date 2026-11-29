@@ -11,16 +11,16 @@ from WallThicknessTools.PairedDEMethod import compute_wall_thickness_interior
 def run_test(form: str, num_trials: int = 5):
     print(f"\n=== Тестирование геометрии: {form} ===")
     
-    shape = (256, 256, 512)
-    spacing = (0.25, 0.25, 0.25)
-    origin = (-64.0, -64.0, -64.0) 
+    shape = (256, 256, 256)
+    spacing = (0.5, 0.5, 0.5)
+    origin = (-64.0, -64.0, -64.0)
     
     errors = []
     
     for trial in range(num_trials):
         if form == "thick_sphere":
             r2 = np.random.uniform(15.0, 25.0)
-            R1 = r2 + np.random.uniform(10.0, 20.0)
+            R1 = r2 + np.random.uniform(15.0, 25.0)
             grid = Grid(form=form, shape=shape, spacing=spacing, origin=origin, r2=r2, R1=R1)
             
         elif form == "cylinder":
@@ -49,6 +49,7 @@ def run_test(form: str, num_trials: int = 5):
             
         u_field = np.zeros(grid.shape, dtype=np.float64)
         u_field[grid.boundary1_mask] = 100.0
+        u_field[grid.wall_mask] = 200
         u_field[grid.boundary2_mask] = 300.0
         
         interior_mask = grid.wall_mask & ~grid.boundary1_mask & ~grid.boundary2_mask
