@@ -54,8 +54,9 @@ def solve_laplace_interior(
 
     #region weights
     dz, dy, dx = spacing
-    w_z, w_y, w_x = 1.0 / (dz ** 2), 1.0 / (dx ** 2), 1.0 / (dy ** 2)
+    w_z, w_x, w_y = 1.0 / (dz ** 2), 1.0 / (dx ** 2), 1.0 / (dy ** 2)
     w_sum = 2.0 * (w_z + w_y + w_x)
+    print("w_sum:", w_sum)
     #endregion
 
     #region useful objects
