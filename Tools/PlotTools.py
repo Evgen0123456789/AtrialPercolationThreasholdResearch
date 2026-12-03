@@ -1,5 +1,5 @@
 import numpy as np
-from typing import Optional, Any
+from typing import Optional, Any, Union
 from matplotlib import pyplot as plt
 from numpy import ndarray, dtype
 
@@ -21,7 +21,7 @@ def plt_save_np_hist(hist, bins, title, xlable, ylable, name):
 
 def mask_error_histogram(pred_awt: np.ndarray,
                          gt_awt: np.ndarray,
-                         valid: Optional[np.ndarray, slice] = None,
+                         valid: Optional[Union[np.ndarray, slice]] = None,
                          bins: np.ndarray = None) -> dict[str, Any]:
     """
     The one returns hist of [pred - gt]

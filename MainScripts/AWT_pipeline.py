@@ -1,6 +1,7 @@
 import gc
 import os
 import time
+import locale
 import multiprocessing
 
 import numpy as np
@@ -25,12 +26,16 @@ def get_beta1(mask: np.ndarray):
 
 def process(path: str, name: str, out: str):
     print("\n[0/7] Loading...")
+    reader = sitk.ImageFileReader()
+    reader.SetImageIO("")
     path = os.path.join(path, name)
     N: int = 1
-    while N < 100:
+    while N < 3:
         try:
-            heart = sitk.ReadImage(path)
-            space = sitk.GetArrayFromImage(heart)
+            locale.setlocale(locale.LC_NUMERIC, "C")
+            reader.SetFileName(path)
+            heart = reader.Execute()
+            space = sitk.GetArrayViewFromImage(heart)
             wall_mask = (space > 0).astype(np.uint8)
             wall_mask, _ = get_largest_domain(wall_mask)
             original_spacing = heart.GetSpacing()
@@ -39,13 +44,15 @@ def process(path: str, name: str, out: str):
             origin = heart.GetOrigin()
             original_shape = wall_mask.shape
             del space
+            del space, heart
             break
-        except RuntimeError:
+        except RuntimeError as E:
             N+=1
+            reader.SetImageIO("")
             gc.collect()
             time.sleep(0.1)
     else:
-        print("Возникла неизвестная ошибка, не смогли загрузить файл за 100 попыток.")
+        print("Возникла неизвестная ошибка, не смогли загрузить файл за 3 попытки.")
         return
     print(f"  {N} requests to read were asked.")
     print_volume(wall_mask, original_spacing, "wall")
